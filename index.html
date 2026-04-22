@@ -559,6 +559,141 @@
                 align-items: stretch;
             }
         }
+
+        /* ===== Modal 弹窗 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-container {
+            background: var(--card);
+            border-radius: 16px;
+            max-width: 860px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalIn 0.25s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 16px 16px 0 0;
+            color: white;
+            flex-shrink: 0;
+        }
+        .modal-header h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.35); }
+        .modal-body {
+            overflow-y: auto;
+            padding: 2rem;
+            flex: 1;
+        }
+        .modal-info-card {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            align-items: start;
+        }
+        .modal-section {
+            margin-bottom: 1.5rem;
+        }
+        .modal-section h4 {
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .modal-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-right: 0.4rem;
+            margin-bottom: 0.4rem;
+        }
+        .modal-project-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            background: white;
+        }
+        .modal-project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+        }
+        .modal-project-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+        .modal-project-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.4rem;
+        }
+        .modal-service {
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+            border-radius: 10px;
+            border: 1px solid #c6f6d5;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        @media (max-width: 600px) {
+            .modal-info-card { grid-template-columns: 1fr; }
+            .modal-container { max-height: 95vh; }
+            .modal-body { padding: 1rem; }
+        }
     </style>
 </head>
 <body>
@@ -2888,23 +3023,54 @@ function init() {
             tbody.innerHTML = html;
         }
 
-        // 更新统计卡片数据
+        // 更新统计卡片数据（从 companyData 自动计算）
         function updateStats() {
             let totalProjects = 0;
+            let activeProjects = 0;
             let totalAmount = 0;
             let totalCompanies = 0;
-            let industries = 0;
 
-            for (const [key, data] of Object.entries(industryData)) {
-                totalProjects += data.projectCount || 0;
-                industries++;
-                if (data.companies) {
-                    totalCompanies += data.companies.length;
+            for (const [key, data] of Object.entries(companyData)) {
+                totalCompanies++;
+                if (data.projects && data.projects.length > 0) {
+                    data.projects.forEach(project => {
+                        totalProjects++;
+                        // 统计进行中或审批中的项目
+                        if (project.status === 'active' || project.status === 'pending') {
+                            activeProjects++;
+                        }
+                        // 提取金额数字（支持 "150亿"、"50亿元"、"200万" 等格式）
+                        if (project.amount) {
+                            var amountStr = project.amount.toString();
+                            var numMatch = amountStr.match(/([\d.]+)/);
+                            if (numMatch) {
+                                var num = parseFloat(numMatch[1]);
+                                if (amountStr.includes('亿')) {
+                                    num *= 100000000;
+                                } else if (amountStr.includes('万')) {
+                                    num *= 10000;
+                                }
+                                totalAmount += num;
+                            }
+                        }
+                    });
                 }
             }
 
-            document.getElementById('totalProjects').textContent = totalProjects;
-            // totalIndustries: element does not exist in HTML
+            // 格式化金额：超过1亿显示为"X亿"格式
+            var displayAmount = '';
+            if (totalAmount >= 100000000) {
+                displayAmount = Math.round(totalAmount / 100000000) + '亿+';
+            } else if (totalAmount >= 10000) {
+                displayAmount = Math.round(totalAmount / 10000) + '万+';
+            } else {
+                displayAmount = Math.round(totalAmount) + '+';
+            }
+
+            document.getElementById('totalProjects').textContent = totalProjects + '+';
+            document.getElementById('activeProjects').textContent = activeProjects + '+';
+            document.getElementById('totalAmount').textContent = displayAmount;
+            document.getElementById('totalCompanies').textContent = totalCompanies + '+';
         }
 
         // ========== 标签切换 ==========
@@ -2952,7 +3118,7 @@ function init() {
 
             for (const key in industryData) {
                 if (key.includes(industry) || industry.includes(key)) {
-                    matchedIndustry = companyData[key];
+                    matchedIndustry = industryData[key];
                     matchedKey = key;
                     break;
                 }
@@ -3093,7 +3259,7 @@ function init() {
                 var html = `
                     <div class="company-info-card">
                         <div class="company-info">
-                            <h3>🏢 ${matchedKey}</h3>
+                            <h3>🏢 ${matchedKey} <button onclick="openCompanyModal('${matchedKey}')" style="font-size:0.7rem;padding:0.2rem 0.7rem;background:var(--accent);color:white;border:none;border-radius:20px;cursor:pointer;vertical-align:middle;margin-left:0.5rem;">查看详情 →</button></h3>
                             <div class="meta">
                                 <span>行业：${matchedCompany.industry}</span> · 
                                 <span>首次参与：${firstYear}</span> · 
@@ -3184,7 +3350,7 @@ function init() {
                 var html2 = `
                     <div class="company-info-card">
                         <div class="company-info">
-                            <h3>🏢 ${matchedKey}</h3>
+                            <h3>🏢 ${matchedKey} <button onclick="openCompanyModal('${matchedKey}')" style="font-size:0.7rem;padding:0.2rem 0.7rem;background:var(--accent);color:white;border:none;border-radius:20px;cursor:pointer;vertical-align:middle;margin-left:0.5rem;">查看详情 →</button></h3>
                             <div class="meta">
                                 <span>行业：${matchedCompany.industry}</span>
                             </div>
@@ -3236,10 +3402,10 @@ const API_BASE = (function() {
     if (window.location.protocol === 'file:' || 
         window.location.hostname === 'localhost' || 
         window.location.hostname === '127.0.0.1') {
-        return 'https://appreciated-responsible-guidelines-hide.trycloudflare.com';
+        return 'https://quantum-blog-respond-deal.trycloudflare.com';
     }
     // 远程部署：使用 Cloudflare Quick Tunnel 临时地址（服务不稳定，仅供测试）
-    return 'https://notifications-unnecessary-maria-loose.trycloudflare.com';
+    return 'https://quantum-blog-respond-deal.trycloudflare.com';
 })();
 
 // 检测是否为远程部署（联网搜索需要本地服务器）
@@ -3405,6 +3571,125 @@ const IS_REMOTE_DEPLOY = window.location.hostname !== 'localhost' &&
 
         // 初始化
         init();
+
+        // ==========================================
+        // 详情弹窗 Modal
+        // ==========================================
+        function openCompanyModal(companyKey) {
+            var data = companyData[companyKey];
+            if (!data) return;
+
+            // 构建基础信息字段
+            function mField(label, val) {
+                if (!val) return '';
+                return '<div class="company-extra-field"><span class="label">' + label + '</span><span class="value">' + val + '</span></div>';
+            }
+            var basicFields = mField('📅 注册时间：', data.registrationTime)
+                + mField('💵 融资轮次：', data.financingRound)
+                + mField('👥 企业规模：', data.companyScale)
+                + mField('🔄 上下游情况：', data.upstreamDownstream)
+                + mField('🏦 金融产品：', data.financialProducts)
+                + mField('📊 行业介绍：', data.industryIntro);
+
+            // 构建项目列表
+            var projectHtml = '';
+            if (data.projects && data.projects.length > 0) {
+                data.projects.forEach(function(p) {
+                    var statusMap = { 'active': '进行中', 'completed': '已完成', 'pending': '审批中' };
+                    var statusText = statusMap[p.status] || p.status || '未知';
+                    var statusClass = p.status === 'active' ? 'status-active' : (p.status === 'pending' ? 'status-pending' : 'status-completed');
+                    projectHtml += '<div class="modal-project-item">' +
+                        '<div class="modal-project-header">' +
+                            '<span class="modal-project-name">' + (p.name || '') + '</span>' +
+                            '<span class="project-status ' + statusClass + '">' + statusText + '</span>' +
+                        '</div>' +
+                        (p.desc ? '<div style="color:#718096;font-size:0.85rem;margin:0.3rem 0 0.5rem;">' + p.desc + '</div>' : '') +
+                        '<div class="modal-project-meta">' +
+                            (p.amount ? '<span>💰 ' + p.amount + '</span>' : '') +
+                            (p.year ? '<span>📅 ' + p.year + '</span>' : '') +
+                            (p.bank ? '<span>🏦 ' + p.bank + '</span>' : '') +
+                            (p.role ? '<span>👔 ' + p.role + '</span>' : '') +
+                        '</div>' +
+                        (p.serviceMode ? '<div class="modal-service" style="margin-top:0.75rem;">' + p.serviceMode + '</div>' : '') +
+                    '</div>';
+                });
+            } else {
+                projectHtml = '<div style="color:var(--text-light);padding:1rem 0;text-align:center;">暂无项目记录</div>';
+            }
+
+            // 构建公司级 serviceMode
+            var serviceHtml = '';
+            if (data.serviceMode) {
+                serviceHtml = '<div class="modal-section">' +
+                    '<h4>🔐 金融服务详情</h4>' +
+                    '<div class="modal-service">' + data.serviceMode + '</div>' +
+                '</div>';
+            }
+
+            // 设置标题
+            var modalTitle = document.getElementById('modalTitle');
+            var modalBody = document.getElementById('modalBody');
+            if (modalTitle) modalTitle.textContent = companyKey;
+
+            // 组装内容
+            var html = '<div class="modal-info-card">' +
+                '<div class="company-info">' +
+                    '<h3 style="color:var(--primary);margin-bottom:0.5rem;">🏢 ' + companyKey + '</h3>' +
+                    '<div class="meta" style="margin-bottom:0.75rem;">' +
+                        '<span>行业：' + (data.industry || '未知') + '</span>' +
+                    '</div>' +
+                    (basicFields ? '<div class="company-extra-fields">' + basicFields + '</div>' : '') +
+                '</div>' +
+                '<div class="company-stats">' +
+                    '<div class="big-number">' + (data.totalAmount || '暂无数据') + '</div>' +
+                    '<div class="label">累计融资规模</div>' +
+                    '<div style="margin-top:0.75rem;text-align:center;font-size:0.85rem;color:var(--text-light);">' +
+                        (data.projects ? data.projects.length + '个' : '暂无') + ' 项目' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            serviceHtml +
+            '<div class="modal-section">' +
+                '<h4>📋 供应链金融项目</h4>' +
+                projectHtml +
+            '</div>';
+
+            if (modalBody) modalBody.innerHTML = html;
+
+            // 显示弹窗
+            var modal = document.getElementById('companyModal');
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            var modal = document.getElementById('companyModal');
+            if (modal) {
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // ESC 键关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
         </script>
+
+    <!-- 详情弹窗 Modal -->
+    <div id="companyModal" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modalTitle">🏢 企业详情</h2>
+                <button class="modal-close" onclick="closeModal()" title="关闭 (ESC)">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
 </body>
 </html>
+

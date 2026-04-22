@@ -1,0 +1,1101 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供应链金融项目查询系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --accent: #38b2ac;
+            --accent-light: #4fd1c5;
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Navigation Tabs */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--border);
+            background: transparent;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+        }
+
+        .search-section h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 178, 172, 0.1);
+        }
+
+        .search-btn {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(56, 178, 172, 0.4);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Quick Tags */
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .quick-tags span.label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .tag {
+            padding: 0.5rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.total .icon { background: rgba(56, 178, 172, 0.1); }
+        .stat-card.active .icon { background: rgba(72, 187, 120, 0.1); }
+        .stat-card.amount .icon { background: rgba(237, 137, 54, 0.1); }
+        .stat-card.companies .icon { background: rgba(45, 55, 72, 0.1); }
+
+        .stat-card h3 {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Results Section */
+        .results-section {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .result-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge.found {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.not-found {
+            background: rgba(245, 101, 101, 0.1);
+            color: var(--danger);
+        }
+
+        /* Company Info Card */
+        .company-info-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .company-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-info .meta {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .company-stats {
+            text-align: right;
+        }
+
+        .company-stats .big-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .company-stats .label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Project List */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .project-item {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .project-item:hover {
+            box-shadow: 0 4px 12px -2px rgba(0,0,0,0.1);
+            transform: translateX(4px);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .project-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .project-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .project-status.active {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+        }
+
+        .project-status.completed {
+            background: rgba(56, 178, 172, 0.1);
+            color: var(--accent);
+        }
+
+        .project-status.pending {
+            background: rgba(237, 137, 54, 0.1);
+            color: var(--warning);
+        }
+
+        .project-desc {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .project-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .project-meta strong {
+            color: var(--text);
+        }
+
+        /* ========== 企业新增字段样式 ========== */
+        .company-extra-fields {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            border-radius: 10px;
+            border: 1px solid #e0e7ff;
+        }
+        .company-extra-field {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .company-extra-field:last-child {
+            margin-bottom: 0;
+        }
+        .company-extra-field .label {
+            color: var(--primary);
+            font-weight: 600;
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+        .company-extra-field .value {
+            color: var(--text);
+            flex: 1;
+        }
+        .company-extra-field.industry-intro {
+            flex-direction: column;
+        }
+        .company-extra-field.industry-intro .label {
+            margin-bottom: 0.3rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .timeline-title {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .timeline-item {
+            padding: 0.25rem 0.75rem;
+            background: var(--card);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .timeline-item .date {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Industry Table */
+        .industry-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .industry-table th,
+        .industry-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .industry-table th {
+            background: var(--bg);
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .industry-table tr:hover {
+            background: var(--bg);
+        }
+
+        .industry-table .has-project {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-btn {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .project-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .company-info-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .company-stats {
+                text-align: center;
+            }
+
+            .tab-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏦 供应链金融项目查询系统</h1>
+        <p>数据来源：企查查、天眼查等公开平台 | 查询行业及企业的供应链金融项目历史记录与现状</p>
+    </header>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('industry')">🏭 行业查询</button>
+        <button class="tab-btn" onclick="switchTab('company')">🏢 企业查询</button>
+    </div>
+
+    <div class="container">
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="icon">📊</div>
+                <h3>项目总数</h3>
+                <div class="value" id="totalProjects">320+</div>
+            </div>
+            <div class="stat-card active">
+                <div class="icon">✅</div>
+                <h3>进行中项目</h3>
+                <div class="value" id="activeProjects">200+</div>
+            </div>
+            <div class="stat-card amount">
+                <div class="icon">💰</div>
+                <h3>累计融资规模</h3>
+                <div class="value" id="totalAmount">10,000亿+</div>
+            </div>
+            <div class="stat-card companies">
+                <div class="icon">🏢</div>
+                <h3>收录企业</h3>
+                <div class="value" id="totalCompanies">60+</div>
+            </div>
+        </div>
+
+        <!-- Industry Tab -->
+        <div class="tab-content active" id="industry-tab">
+            <div class="search-section">
+                <h2>按行业查询</h2>
+                <div class="search-box">
+                    <input type="text" class="search-input" id="industryInput" 
+                           placeholder="输入行业名称，如：制造业、零售、能源..." 
+                           list="industryList">
+                    <datalist id="industryList"></datalist>
+                    <button class="search-btn" onclick="searchIndustry()">🔍 查询</button>
+                </div>
+                <div class="quick-tags">
+                    <span class="label">快速查询：</span>
+                    <span class="tag" onclick="quickIndustrySearch('制造业')">制造业</span>
+                    <span class="tag" onclick="quickIndustrySearch('汽车制造')">汽车制造</span>
+                    <span class="tag" onclick="quickIndustrySearch('互联网')">互联网</span>
+                    <span class="tag" onclick="quickIndustrySearch('新能源')">新能源</span>
+                    <span class="tag" onclick="quickIndustrySearch('医药制造')">医药制造</span>
+                    <span class="tag" onclick="quickIndustrySearch('金融')">金融</span>
+                </div>
+            </div>
+
+            <div class="results-section" id="industryResults">
+                <div class="result-header">
+                    <h2 id="industryResultTitle">查询结果</h2>
+                    <span class="status-badge" id="industryStatusBadge">-</span>
+                </div>
+                <div id="industryResultContent"></div>
+            </div>
+        </div>
+
+        <!-- Company Tab -->
+        <div class="tab-content" id="company-tab">
+            <div class="search-section">
+                <h2>按企业查询</h2>
+                <div class="search-box">
+                    <input type="text" class="search-input" id="companyInput" 
+                           placeholder="输入企业名称，如：华为、比亚迪、宁德时代..." 
+                           list="companyList">
+                    <datalist id="companyList"></datalist>
+                    <button class="search-btn" onclick="searchCompany()">🔍 查询</button>
+                </div>
+                <div class="quick-tags">
+                    <span class="label">快速查询：</span>
+                    <span class="tag" onclick="quickCompanySearch('华为技术')">华为技术</span>
+                    <span class="tag" onclick="quickCompanySearch('比亚迪')">比亚迪</span>
+                    <span class="tag" onclick="quickCompanySearch('宁德时代')">宁德时代</span>
+                    <span class="tag" onclick="quickCompanySearch('阿里巴巴')">阿里巴巴</span>
+                    <span class="tag" onclick="quickCompanySearch('京东')">京东</span>
+                    <span class="tag" onclick="quickCompanySearch('平安集团')">平安集团</span>
+                    <span class="tag" onclick="quickCompanySearch('国家电网')">国家电网</span>
+                </div>
+            </div>
+
+            <div class="results-section" id="companyResults">
+                <div class="result-header">
+                    <h2 id="companyResultTitle">查询结果</h2>
+                    <span class="status-badge" id="companyStatusBadge">-</span>
+                </div>
+                <div id="companyResultContent"></div>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="search-section" id="overviewSection">
+            <h2 style="margin-bottom: 1.5rem; color: var(--primary);">📊 行业项目概览</h2>
+            <p style="margin-bottom: 1rem; color: var(--text-light); font-size: 0.9rem;">
+                以下数据整理自企查查、天眼查等公开平台，涵盖主要行业及代表性企业的供应链金融项目记录
+            </p>
+            <table class="industry-table">
+                <thead>
+                    <tr>
+                        <th>行业</th>
+                        <th>项目数</th>
+                        <th>参与企业</th>
+                        <th>融资规模</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="overviewTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 供应链金融数据中心</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">
+            数据来源：企查查、天眼查、Wind等公开平台整理，仅供参考，实际以金融机构公示为准
+        </p>
+    </footer>
+
+    
+        
+        <script>
+
+// ========== 函数定义 ==========
+// 本文件仅包含 JS 函数，不包含数据
+// 数据存储于 DATA_BACKUP.md，由 restore_data.js 自动注入
+// ⚠️ 禁止在此文件中修改 companyData 或 industryData
+function init() {
+            populateDatalists();
+            renderOverviewTable();
+            updateStats();
+            
+            document.getElementById('industryInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchIndustry();
+            });
+            document.getElementById('companyInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchCompany();
+            });
+        }
+
+        // 填充搜索建议列表
+        function populateDatalists() {
+            const industryList = document.getElementById('industryList');
+            const companyList = document.getElementById('companyList');
+            
+            for (const industry in industryData) {
+                const option = document.createElement('option');
+                option.value = industry;
+                industryList.appendChild(option);
+            }
+            
+            for (const company in companyData) {
+                const option = document.createElement('option');
+                option.value = company;
+                companyList.appendChild(option);
+            }
+        }
+
+        // 渲染概览表格
+        function renderOverviewTable() {
+            const tbody = document.getElementById('overviewTableBody');
+            let html = '';
+
+            for (const [industry, data] of Object.entries(industryData)) {
+                const companyNames = data.companies ? data.companies.slice(0, 3).join('、') + (data.companies.length > 3 ? '...' : '') : '-';
+                html += `
+                    <tr onclick="quickIndustrySearch('${industry}')" style="cursor: pointer;">
+                        <td><strong>${industry}</strong></td>
+                        <td>${data.projectCount} 个</td>
+                        <td>${companyNames}</td>
+                        <td>${data.totalAmount}</td>
+                        <td class="${data.hasProjects ? 'has-project' : 'no-project'}">
+                            ${data.hasProjects ? '✅ 有项目' : '❌ 无项目'}
+                        </td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = html;
+        }
+
+        // 更新统计卡片数据
+        function updateStats() {
+            let totalProjects = 0;
+            let totalAmount = 0;
+            let totalCompanies = 0;
+            let industries = 0;
+
+            for (const [key, data] of Object.entries(industryData)) {
+                totalProjects += data.projectCount || 0;
+                industries++;
+                if (data.companies) {
+                    totalCompanies += data.companies.length;
+                }
+            }
+
+            document.getElementById('totalProjects').textContent = totalProjects;
+            // totalIndustries: element does not exist in HTML
+        }
+
+        // ========== 标签切换 ==========
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            // 控制行业项目概览的显示/隐藏
+            const overviewSection = document.getElementById('overviewSection');
+            if (overviewSection) {
+                overviewSection.style.display = tab === 'industry' ? 'block' : 'none';
+            }
+        }
+
+        // ========== 行业查询 ==========
+        function searchIndustry() {
+            const input = document.getElementById('industryInput');
+            const industry = input.value.trim();
+            
+            if (!industry) {
+                alert('请输入行业名称');
+                return;
+            }
+            
+            performIndustrySearch(industry);
+        }
+
+        function quickIndustrySearch(industry) {
+            document.getElementById('industryInput').value = industry;
+            performIndustrySearch(industry);
+        }
+
+        function performIndustrySearch(industry) {
+            const resultsSection = document.getElementById('industryResults');
+            const resultTitle = document.getElementById('industryResultTitle');
+            const statusBadge = document.getElementById('industryStatusBadge');
+            const resultContent = document.getElementById('industryResultContent');
+
+            // 模糊匹配
+            let matchedIndustry = null;
+            let matchedKey = null;
+
+            for (const key in industryData) {
+                if (key.includes(industry) || industry.includes(key)) {
+                    matchedIndustry = industryData[key];
+                    matchedKey = key;
+                    break;
+                }
+            }
+
+            resultsSection.classList.add('show');
+            resultTitle.textContent = `${industry} - 行业查询结果`;
+
+            if (matchedIndustry && matchedIndustry.hasProjects) {
+                statusBadge.textContent = '✅ 有项目记录';
+                statusBadge.className = 'status-badge found';
+
+                let html = `
+                    <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg); border-radius: 8px;">
+                        <strong>行业概况：</strong>共 ${matchedIndustry.projectCount} 个项目，累计融资规模 ${matchedIndustry.totalAmount}，覆盖企业 ${matchedIndustry.companies ? matchedIndustry.companies.length : 0} 家
+                    </div>
+                `;
+
+                if (matchedIndustry.companies && matchedIndustry.companies.length > 0) {
+                    html += `
+                        <div style="margin-bottom: 1.5rem;">
+                            <strong style="color: var(--primary);">代表性参与企业：</strong>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                    `;
+                    matchedIndustry.companies.forEach(company => {
+                        html += `<span class="tag" onclick="quickCompanySearch('${company}')">${company}</span>`;
+                    });
+                    html += `</div></div>`;
+                }
+
+                html += '<div class="project-list">';
+                matchedIndustry.projects.forEach(project => {
+                    html += `
+                        <div class="project-item">
+                            <div class="project-header">
+                                <div class="project-name">${project.name}</div>
+                                <span class="project-status ${project.status}">${getStatusText(project.status)}</span>
+                            </div>
+                            <div class="project-desc">${project.participants || ''}</div>
+                            <div class="project-meta">
+                                <span>💰 融资规模：<strong>${project.amount}</strong></span>
+                                <span>📅 年份：<strong>${project.year}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                resultContent.innerHTML = html;
+            } else {
+                statusBadge.textContent = '❌ 暂无项目记录';
+                statusBadge.className = 'status-badge not-found';
+                resultContent.innerHTML = getEmptyState('该行业暂无供应链金融项目记录');
+            }
+
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ========== 企业查询 ==========
+        function searchCompany() {
+            const input = document.getElementById('companyInput');
+            const company = input.value.trim();
+            
+            if (!company) {
+                alert('请输入企业名称');
+                return;
+            }
+            
+            performCompanySearch(company);
+        }
+
+        function quickCompanySearch(company) {
+            document.getElementById('companyInput').value = company;
+            // 切换到企业查询标签
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            document.getElementById('company-tab').classList.add('active');
+            performCompanySearch(company);
+        }
+
+        function performCompanySearch(company) {
+            const resultsSection = document.getElementById('companyResults');
+            const resultTitle = document.getElementById('companyResultTitle');
+            const statusBadge = document.getElementById('companyStatusBadge');
+            const resultContent = document.getElementById('companyResultContent');
+
+            // 模糊匹配
+            let matchedCompany = null;
+            let matchedKey = null;
+
+            for (const key in companyData) {
+                if (key.includes(company) || company.includes(key)) {
+                    matchedCompany = companyData[key];
+                    matchedKey = key;
+                    break;
+                }
+            }
+
+            resultsSection.classList.add('show');
+            resultTitle.textContent = `${company} - 企业查询结果`;
+
+            // 判断是否有内容（projects 有数据 或 有 serviceMode）
+            var hasProjects = matchedCompany && (
+                (matchedCompany.projects && matchedCompany.projects.length > 0) ||
+                (matchedCompany.serviceMode && matchedCompany.projects !== undefined)
+            );
+
+            if (hasProjects) {
+                statusBadge.textContent = '✅ 有项目记录';
+                statusBadge.className = 'status-badge found';
+
+                // 构建新增字段 HTML
+                var extraFieldsHtml = '';
+                if (matchedCompany.registrationTime) {
+                    extraFieldsHtml += '<div class="company-extra-field"><span class="label">📅 注册时间：</span><span class="value">' + matchedCompany.registrationTime + '</span></div>';
+                }
+                if (matchedCompany.financingRound) {
+                    extraFieldsHtml += '<div class="company-extra-field"><span class="label">💵 融资轮次：</span><span class="value">' + matchedCompany.financingRound + '</span></div>';
+                }
+                if (matchedCompany.companyScale) {
+                    extraFieldsHtml += '<div class="company-extra-field"><span class="label">👥 企业规模：</span><span class="value">' + matchedCompany.companyScale + '</span></div>';
+                }
+                if (matchedCompany.upstreamDownstream) {
+                    extraFieldsHtml += '<div class="company-extra-field"><span class="label">🔄 上下游情况：</span><span class="value">' + matchedCompany.upstreamDownstream + '</span></div>';
+                }
+                if (matchedCompany.financialProducts) {
+                    extraFieldsHtml += '<div class="company-extra-field"><span class="label">🏦 对接金融产品：</span><span class="value">' + matchedCompany.financialProducts + '</span></div>';
+                }
+                if (matchedCompany.industryIntro) {
+                    extraFieldsHtml += '<div class="company-extra-field industry-intro"><span class="label">📊 行业情况介绍：</span><span class="value">' + matchedCompany.industryIntro + '</span></div>';
+                }
+
+                var totalAmount = matchedCompany.totalAmount ? matchedCompany.totalAmount : '暂无数据';
+                var projectCount = matchedCompany.projectCount ? matchedCompany.projectCount + '个' : '暂无';
+                var firstYear = matchedCompany.firstProjectYear ? matchedCompany.firstProjectYear + '年' : '暂无';
+
+                var html = `
+                    <div class="company-info-card">
+                        <div class="company-info">
+                            <h3>🏢 ${matchedKey}</h3>
+                            <div class="meta">
+                                <span>行业：${matchedCompany.industry}</span> · 
+                                <span>首次参与：${firstYear}</span> · 
+                                <span>项目数：${projectCount}</span>
+                            </div>
+                            ${extraFieldsHtml ? '<div class="company-extra-fields">' + extraFieldsHtml + '</div>' : ''}
+                        </div>
+                        <div class="company-stats">
+                            <div class="big-number">${totalAmount}</div>
+                            <div class="label">累计融资规模</div>
+                        </div>
+                    </div>
+                `;
+
+                // 如果公司有 serviceMode 但 projects 为空数组，显示公司级 serviceMode
+                if (matchedCompany.serviceMode && matchedCompany.projects.length === 0) {
+                    html += `
+                        <div style="margin-top: 1rem; padding: 1.5rem; background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%); border-radius: 12px; border: 1px solid #c6f6d5;">
+                            ${matchedCompany.serviceMode}
+                        </div>
+                    `;
+                }
+
+                html += '<div class="project-list">';
+                matchedCompany.projects.forEach(project => {
+                    html += `
+                        <div class="project-item">
+                            <div class="project-header">
+                                <div class="project-name">${project.name}</div>
+                                <span class="project-status ${project.status}">${getStatusText(project.status)}</span>
+                            </div>
+                            <div class="project-desc">${project.desc}</div>
+                            <div class="project-meta">
+                                <span>💰 融资规模：<strong>${project.amount}</strong></span>
+                                <span>📅 年份：<strong>${project.year}</strong></span>
+                                <span>🏦 合作银行：<strong>${project.bank}</strong></span>
+                                <span>👔 企业角色：<strong>${project.role}</strong></span>
+                            </div>
+                            ${project.serviceMode ? `
+                                <div style="margin-top: 1rem; padding: 1.5rem; background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%); border-radius: 12px; border: 1px solid #c6f6d5;">
+                                    ${project.serviceMode}
+                                </div>
+                            ` : ''}
+
+                            ${project.timeline ? `
+                                <div class="timeline">
+                                    <div class="timeline-title">📜 项目时间线</div>
+                                    <div class="timeline-items">
+                                        ${project.timeline.map(t => `
+                                            <span class="timeline-item">
+                                                <span class="date">${t.date}</span> ${t.event}
+                                            </span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                resultContent.innerHTML = html;
+            } else {
+                // 企业存在但没有项目，显示基本信息
+                statusBadge.textContent = '⚠️ 暂无供应链金融项目';
+                statusBadge.className = 'status-badge not-found';
+
+                var extraFieldsHtml2 = '';
+                if (matchedCompany.registrationTime) {
+                    extraFieldsHtml2 += '<div class="company-extra-field"><span class="label">📅 注册时间：</span><span class="value">' + matchedCompany.registrationTime + '</span></div>';
+                }
+                if (matchedCompany.financingRound) {
+                    extraFieldsHtml2 += '<div class="company-extra-field"><span class="label">💵 融资轮次：</span><span class="value">' + matchedCompany.financingRound + '</span></div>';
+                }
+                if (matchedCompany.companyScale) {
+                    extraFieldsHtml2 += '<div class="company-extra-field"><span class="label">👥 企业规模：</span><span class="value">' + matchedCompany.companyScale + '</span></div>';
+                }
+                if (matchedCompany.upstreamDownstream) {
+                    extraFieldsHtml2 += '<div class="company-extra-field"><span class="label">🔄 上下游情况：</span><span class="value">' + matchedCompany.upstreamDownstream + '</span></div>';
+                }
+                if (matchedCompany.financialProducts) {
+                    extraFieldsHtml2 += '<div class="company-extra-field"><span class="label">🏦 对接金融产品：</span><span class="value">' + matchedCompany.financialProducts + '</span></div>';
+                }
+                if (matchedCompany.industryIntro) {
+                    extraFieldsHtml2 += '<div class="company-extra-field industry-intro"><span class="label">📊 行业情况介绍：</span><span class="value">' + matchedCompany.industryIntro + '</span></div>';
+                }
+
+                var html2 = `
+                    <div class="company-info-card">
+                        <div class="company-info">
+                            <h3>🏢 ${matchedKey}</h3>
+                            <div class="meta">
+                                <span>行业：${matchedCompany.industry}</span>
+                            </div>
+                            ${extraFieldsHtml2 ? '<div class="company-extra-fields">' + extraFieldsHtml2 + '</div>' : ''}
+                        </div>
+                    </div>
+                `;
+
+                if (matchedCompany.serviceMode) {
+                    html2 += `
+                        <div style="margin-top: 1.5rem; padding: 1.5rem; background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%); border-radius: 12px; border: 1px solid #c6f6d5;">
+                            ${matchedCompany.serviceMode}
+                        </div>
+                    `;
+                } else {
+                    html2 += getEmptyState('该企业暂无供应链金融项目记录，或企业名称可能有差异，请尝试其他关键词');
+                }
+
+                resultContent.innerHTML = html2;
+            }
+
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ========== 工具函数 ==========
+        function getStatusText(status) {
+            const statusMap = {
+                'active': '进行中',
+                'completed': '已完成',
+                'pending': '审批中'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getEmptyState(message) {
+            return `
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <h3>暂无记录</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        // 初始化
+        init();
+    
+        
+        </script>
+</body>
+</html>
